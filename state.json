@@ -1,9 +1,9 @@
 {
   "counts": {
-    "installs": 1,
+    "installs": 0,
     "uninstalls": 0
   },
-  "last_heartbeat": "2026-11-28",
+  "last_heartbeat": "2026-11-29",
   "seen": {
     "1dc152b41f138624": "2026-11-27T13:39:24.000000Z",
     "4d94d815bfdf1673": "2026-11-27T09:28:57.000000Z",
