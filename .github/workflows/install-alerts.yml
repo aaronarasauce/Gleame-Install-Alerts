@@ -2,13 +2,13 @@ name: Install alerts
 
 on:
   schedule:
-    - cron: "*/10 * * * *"  # every 10 minutes (GitHub sometimes runs it a few minutes late)
+    - cron: "*/10 * * * *"  # GitHub often runs this hours late; the cron-job.org timer (every 5 min) is the real schedule
   workflow_dispatch:
     inputs:
       test:
-        description: "Send a test message to all three channels"
+        description: "Send a test message to all three channels (leave off for a normal check)"
         type: boolean
-        default: true
+        default: false  # the outside 5-minute timer starts runs with no inputs: those must be normal checks
 
 permissions:
   contents: write  # lets the run save state.json back to the repo
