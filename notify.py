@@ -13,6 +13,7 @@ import json
 import os
 import smtplib
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
@@ -30,6 +31,7 @@ STATE_FILE = HERE / "state.json"
 IGNORE_FILE = HERE / "ignore-list.txt"
 LOOKBACK = timedelta(hours=24)  # each run re-reads a full day, so a few skipped runs lose nothing
 REMEMBER = timedelta(days=3)  # how long to remember an event was sent (must be longer than LOOKBACK)
+MAC_HEAD_START = 120  # seconds: a brand-new event gets this long for the Mac (checks every minute) to send it first
 HEARTBEAT_HOUR = 9  # daily "still running" message goes out on the first run after 9am Pacific
 
 EVENTS_QUERY = """
@@ -321,6 +323,12 @@ def main():
             print(f"Skipped an {kind} from a store on the ignore list.")
             seen[key] = event["occurredAt"]
             continue
+        age = (datetime.now(timezone.utc) - parse(event["occurredAt"])).total_seconds()
+        if age < MAC_HEAD_START:
+            # Brand new: if the Mac is awake it is about to send this. Wait, then look again,
+            # so the two don't both send it at the same moment.
+            time.sleep(MAC_HEAD_START - age)
+            pushes = None
         pushes = recent_pushes() if pushes is None else pushes
         if sent_by_mac(event, pushes):
             print(f"Skipped an {kind}: the Mac already sent it.")
